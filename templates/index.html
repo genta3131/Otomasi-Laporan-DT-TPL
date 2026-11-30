@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSV ke Excel DT</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <h1>CSV ke Excel DT</h1>
+    <p class="sub">Ubah file tracking CSV menjadi format DT. NIK otomatis dicocokkan dengan nama Driver.</p>
+
+    {% if error %}
+      <div class="alert error"><strong>Gagal memproses.</strong><br>{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+      <div class="alert ok">
+        <strong>Selesai.</strong> {{ result.row_count }} baris diproses.
+        NIK tidak ditemukan: {{ result.unmatched|length }}.
+        File: {{ result.output_name }}
+      </div>
+
+      {% if result.unmatched %}
+        <h2>NIK tidak ditemukan</h2>
+        <table>
+          <thead><tr><th>Baris CSV</th><th>NIK</th></tr></thead>
+          <tbody>
+          {% for item in result.unmatched %}
+            <tr><td>{{ item.baris }}</td><td>{{ item.nik }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+
+      {% if result.warnings %}
+        <h2>Peringatan</h2>
+        <ul>
+        {% for note in result.warnings %}<li>{{ note }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+
+      <p><a class="button" href="{{ url_for('download', name=result.output_name) }}">Unduh Excel DT</a></p>
+      <p class="meta">Sumber driver: {{ result.reference_source }} · Encoding: {{ result.encoding }} · Delimiter: {{ result.delimiter }}</p>
+      {% if result.date_filter %}
+        <p class="meta">Tanggal yang diproses: {{ result.date_filter|join(', ') }}</p>
+      {% endif %}
+    {% endif %}
+
+    <form method="post" action="/inspect" enctype="multipart/form-data" class="card">
+      <label for="csv">1. File CSV</label>
+      <input type="file" id="csv" name="csv" accept=".csv,text/csv" required>
+
+      <label for="driver">2. File Driver (opsional)</label>
+      <input type="file" id="driver" name="driver" accept=".xlsx">
+      <p class="hint">Kosongkan untuk memakai Data_Employee.xlsx. Isi jika ada driver tambahan atau data driver terbaru. Format: sheet <code>Sheet1</code>, kolom <code>NIK</code>, <code>Nama</code>, <code>Job Title</code>.</p>
+
+      <button type="submit">Lanjut pilih tanggal</button>
+    </form>
+
+    <p class="foot">Kolom wajib: CardCode, Customer, Driver NIK (atau NIK), Confirmed At, Latitude, Longitude.<br>
+    Kolom Area, GPS Status, GPS Accuracy (m), dan Remarks disimpan di sheet <code>Detail</code>.</p>
+  </main>
+</body>
+</html>
