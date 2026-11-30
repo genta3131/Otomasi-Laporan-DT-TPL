@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pilih Tanggal — CSV ke Excel DT</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <h1>Pilih tanggal yang mau diunduh</h1>
+    <p class="sub">Ditemukan {{ total }} baris di CSV. Berikut tanggal-tanggal yang tersedia — centang yang ingin dimasukkan ke Excel.</p>
+
+    {% if error %}
+      <div class="alert error"><strong>Gagal.</strong><br>{{ error }}</div>
+    {% endif %}
+
+    {% if dates %}
+      <form method="post" action="/process" class="card" id="form-tanggal">
+        <input type="hidden" name="token" value="{{ token }}">
+        <div class="button-row">
+          <button type="button" class="secondary" onclick="setDates(true)">Pilih semua</button>
+          <button type="button" class="secondary" onclick="setDates(false)">Hapus semua</button>
+        </div>
+        <div class="range-box">
+          <label>Dari <input type="date" id="dari" min="{{ dates[0].iso }}" max="{{ dates[-1].iso }}"></label>
+          <label>Sampai <input type="date" id="sampai" min="{{ dates[0].iso }}" max="{{ dates[-1].iso }}"></label>
+          <button type="button" class="secondary" onclick="applyRange()">Terapkan rentang</button>
+          <p class="hint">Kosongkan salah satu untuk berarti "sampai kapan pun". Setelah diterapkan, centangan masih bisa diatur satu per satu.</p>
+        </div>
+        <table>
+          <thead><tr><th>Pilih</th><th>Tanggal</th><th>Jumlah baris</th></tr></thead>
+          <tbody>
+          {% for item in dates %}
+            <tr>
+              <td><input type="checkbox" id="tgl-{{ loop.index }}" name="tanggal" value="{{ item.label }}" data-date="{{ item.iso }}" {% if not preserve or item.label in selected %}checked{% endif %}></td>
+              <td><label for="tgl-{{ loop.index }}">{{ item.label }}</label></td>
+              <td>{{ item.count }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        <p class="hint">Semua tanggal sudah dicentang. Klik "Proses" untuk memakai semuanya, atau centang hanya tanggal yang diinginkan.</p>
+        {% if invalid %}
+          <p class="hint">{{ invalid }} baris dengan tanggal tidak valid dilewati.</p>
+        {% endif %}
+        <button type="submit">Proses &amp; unduh</button>
+      </form>
+    {% endif %}
+
+    <p><a href="/">← Kembali / upload CSV lain</a></p>
+  </main>
+  <script>
+    function setDates(checked) {
+      document.querySelectorAll('#form-tanggal input[name="tanggal"]').forEach(function (box) {
+        box.checked = checked;
+      });
+    }
+    function applyRange() {
+      var dari = document.getElementById('dari').value;
+      var sampai = document.getElementById('sampai').value;
+      document.querySelectorAll('#form-tanggal input[name="tanggal"]').forEach(function (box) {
+        var iso = box.getAttribute('data-date');
+        box.checked = (!dari || iso >= dari) && (!sampai || iso <= sampai);
+      });
+    }
+  </script>
+</body>
+</html>
