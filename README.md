@@ -2,18 +2,8 @@
 
 Konversi file CSV tracking menjadi Excel berformat DT, dengan lookup NIK menjadi nama Driver.
 
-## Cara menjalankan (komputer ini)
 
-```bash
-cd "C:/Users/user/Pictures/Aplikasi otmasi DT/v2/dt_automation"
-python -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements.txt
-.venv/Scripts/python.exe app.py
-```
-
-Cara paling gampang: klik dua kali `jalankan.bat` — browser akan terbuka sendiri di http://127.0.0.1:5000.
-
-## Kalau dari clone / komputer baru
+## Clone / komputer baru
 
 1. Clone/pull folder `dt_automation` saja sudah cukup.
 2. Pastikan Python 3.10+ terpasang.
