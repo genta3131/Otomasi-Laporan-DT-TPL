@@ -20,8 +20,10 @@ desktop.ini
 .DS_Store
 
 # Data aset (sensitif, tidak masuk repo)
-assets/
-portable/assets/
+# Template Excel ikut repo (bukan data pribadi); data employee & sampel tidak.
+/assets/
+portable/assets/*
+!portable/assets/DT 26-11-2026.xlsx
 
 # Artefak build/venv versi portable
 portable/.venv/
