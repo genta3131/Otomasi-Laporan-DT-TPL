@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSV ke Excel DT</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <h1>CSV ke Excel DT</h1>
+    <p class="sub">Ubah file tracking CSV menjadi format DT. NIK otomatis dicocokkan dengan nama Driver.</p>
+
+    {% if error %}
+      <div class="alert error"><strong>Gagal memproses.</strong><br>{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+      <div class="alert ok">
+        <strong>Selesai.</strong> {{ result.row_count }} baris diproses.
+        NIK tidak ditemukan: {{ result.unmatched|length }}.
+        File: {{ result.output_name }}
+        <div class="stored">Tersimpan di: <code class="path">{{ result.output_path }}</code></div>
+      </div>
+
+      {% if result.unmatched %}
+        <h2>NIK tidak ditemukan</h2>
+        <table>
+          <thead><tr><th>Baris CSV</th><th>NIK</th></tr></thead>
+          <tbody>
+          {% for item in result.unmatched %}
+            <tr><td>{{ item.baris }}</td><td>{{ item.nik }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+
+      {% if result.warnings %}
+        <h2>Peringatan</h2>
+        <ul>
+        {% for note in result.warnings %}<li>{{ note }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+
+      <div class="button-row" style="margin-top: 10px;">
+        <button type="button" class="button" onclick="openFolder()">Buka folder hasil</button>
+        <button type="button" class="button secondary" onclick="saveExcel('{{ result.output_name }}')">Simpan Excel ke…</button>
+      </div>
+      <p class="meta">Sumber driver: {{ result.reference_source }} · Encoding: {{ result.encoding }} · Delimiter: {{ result.delimiter }}</p>
+      {% if result.date_filter %}
+        <p class="meta">Tanggal yang diproses: {{ result.date_filter|join(', ') }}</p>
+      {% endif %}
+    {% endif %}
+
+    <form method="post" action="/inspect" enctype="multipart/form-data" class="card">
+      <label for="csv">1. File CSV</label>
+      <input type="file" id="csv" name="csv" accept=".csv,text/csv" required>
+
+      <label for="driver">2. File Driver (opsional)</label>
+      <input type="file" id="driver" name="driver" accept=".xlsx">
+      <p class="hint">Kosongkan untuk memakai Data_Employee.xlsx. Isi jika ada driver tambahan atau data driver terbaru. Format: sheet <code>Sheet1</code>, kolom <code>NIK</code>, <code>Nama</code>, <code>Job Title</code>.</p>
+
+      <button type="submit">Lanjut pilih tanggal</button>
+    </form>
+
+    <p class="foot">Kolom wajib: CardCode, Customer, Driver NIK (atau NIK), Confirmed At, Latitude, Longitude.<br>
+    Kolom Area, GPS Status, GPS Accuracy (m), dan Remarks disimpan di sheet <code>Detail</code>.</p>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    var _toastTimer = null;
+    function showToast(message, kind) {
+      var el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = message;
+      el.className = 'toast show ' + (kind || '');
+      if (_toastTimer) clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(function () { el.className = 'toast'; }, 6000);
+    }
+    function _api() {
+      return window.pywebview && window.pywebview.api ? window.pywebview.api : null;
+    }
+    function openFolder() {
+      var api = _api();
+      if (!api || !api.open_outputs_folder) { showToast('Fitur hanya tersedia di aplikasi desktop.', 'error'); return; }
+      api.open_outputs_folder();
+    }
+    function saveExcel(name) {
+      var api = _api();
+      if (!api || !api.save_excel) { showToast('Fitur hanya tersedia di aplikasi desktop.', 'error'); return; }
+      showToast('Menyiapkan penyimpanan…', '');
+      api.save_excel(name).then(function (res) {
+        if (res && res.ok) {
+          showToast('Berhasil disimpan ke ' + res.path, 'ok');
+        } else if (res && res.canceled) {
+          showToast('Dibatalkan. File tetap ada di folder hasil.', '');
+        } else {
+          showToast('Gagal menyimpan: ' + ((res && res.error) || 'tidak diketahui'), 'error');
+        }
+      }).catch(function (err) {
+        showToast('Gagal menyimpan: ' + err, 'error');
+      });
+    }
+  </script>
+</body>
+</html>

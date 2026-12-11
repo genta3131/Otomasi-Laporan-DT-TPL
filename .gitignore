@@ -18,3 +18,16 @@ outputs/*.xlsx
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Data aset (sensitif, tidak masuk repo)
+assets/
+portable/assets/
+
+# Artefak build/venv versi portable
+portable/.venv/
+portable/dist/
+portable/build/
+portable/outputs/
+portable/__pycache__/
+portable/*.spec
+portable/selftest_result.txt
