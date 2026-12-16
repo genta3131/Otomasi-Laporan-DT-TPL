@@ -1,0 +1,30 @@
+name: DT Portable Windows
+on:
+  push:
+    branches: [fitur/portable-v3]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: .\build.cmd
+        shell: cmd
+      - name: Test packaged desktop
+        shell: pwsh
+        run: |
+          $p = Start-Process .\dist\DT-Automation-v3.exe -ArgumentList '--smoke-test' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'Desktop gagal dibuka' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DT-Portable-Windows-x64
+          path: dist/DT-Automation-v3.exe
+          if-no-files-found: error

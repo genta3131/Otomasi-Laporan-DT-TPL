@@ -95,6 +95,7 @@ def transform(data, nik_header, driver_mapping):
 
         records.append({
             "moment": moment,
+            "nik": nik_raw,
             "dt": [
                 index,
                 date_text,
@@ -129,9 +130,11 @@ def transform(data, nik_header, driver_mapping):
 
     return {
         "dt_rows": dt_rows,
+        "source_niks": [item["nik"] for item in records],
         "detail_rows": detail_rows,
         "unmatched": unmatched,
         "warnings": warnings,
         "max_date": max_date,
         "row_count": len(dt_rows),
     }
+

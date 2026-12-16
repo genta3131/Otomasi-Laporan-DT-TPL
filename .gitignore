@@ -18,3 +18,13 @@ outputs/*.xlsx
 Thumbs.db
 desktop.ini
 .DS_Store
+
+
+# Local DT files and Windows builds
+*.xlsx
+*.csv
+assets/
+build/
+dist/
+*.spec
+.venv-dt/

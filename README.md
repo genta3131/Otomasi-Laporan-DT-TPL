@@ -1,4 +1,25 @@
-# CSV ke Excel DT
+# DT Automation v3 | Windows x64
+
+Aplikasi desktop PySide6 mengubah CSV tracking menjadi Excel. Semua pemrosesan dilakukan di komputer pengguna.
+
+## Cara pakai
+
+1. Ekstrak paket Windows ke folder yang bisa ditulis. Buka DT-Automation-v3.exe.
+2. Letakkan Data_Employee.xlsx di sebelah EXE atau di subfolder data. Bisa juga dipilih manual. Gunakan Sheet1 dengan judul di baris pertama, NIK di kolom A dan nama di B.
+3. Seret CSV ke jendela dan klik **Baca data**. Pilih tanggal satu per satu atau terapkan rentang. Periksa NIK yang belum cocok melalui **Lihat catatan**.
+4. Klik **Ekspor Excel** lalu **Buka hasil**. Folder outputs menampung file baru setiap kali ekspor. Pratinjau menampilkan paling banyak 100 baris. Ekspor mencakup seluruh pilihan.
+
+Format Sheet1 dan Detail dibuat dari kode. Data contoh, Sheet2 lama, slicer dan file karyawan tidak disertakan. NIK tanpa pasangan diberi tanda NIK TIDAK DITEMUKAN. Perbarui referensi dan klik Baca data lagi setelah mengganti file.
+
+## Build lokal
+
+Gunakan Windows x64 dengan Python 3.12 dan Python Launcher. Jalankan build.cmd dari folder proyek. Build pertama membutuhkan internet untuk mengunduh dependensi. Hasilnya ada di dist\\DT-Automation-v3.exe. Komputer pengguna cukup menjalankan EXE.
+
+Untuk pengembangan, jalankan .venv-dt\\Scripts\\python.exe desktop.py setelah memasang dependensi lewat build.cmd. Pengujian desktop memakai data sintetis. Jangan commit CSV, Excel, atau hasil operasional.
+
+---
+
+# Versi Flask lama
 
 Konversi file CSV tracking menjadi Excel berformat DT, dengan lookup NIK menjadi nama Driver.
 
@@ -16,7 +37,7 @@ python -m venv .venv
 
 4. Klik `jalankan.bat` (atau `.venv/Scripts/python.exe app.py`), lalu buka http://127.0.0.1:5000.
 
-Tidak perlu menyalin file Excel dari mana pun. Folder `assets/` sudah berisi `DT 26-11-2026.xlsx` dan `Data_Employee.xlsx`. Aturannya: kalau folder induk berisi file dengan nama yang sama, aplikasi memakai yang di folder induk; kalau tidak ada, otomatis pakai yang di `assets/`. Contoh CSV untuk mencoba ada di `assets/sample_tracking.csv`.
+Siapkan template DT 26-11-2026.xlsx, Data_Employee.xlsx dan sample_tracking.csv secara lokal di folder assets untuk versi Flask dan tes lama.
 
 Catatan: `.venv/` sengaja diabaikan oleh `.gitignore`, jadi langkah nomor 3 wajib dilakukan sekali di komputer/clone baru. Hasil yang dibuat aplikasi masuk ke `outputs/` dan juga diabaikan git.
 
@@ -51,3 +72,4 @@ Ada dua cara:
 ```bash
 .venv/Scripts/python.exe -m unittest discover -s tests -v
 ```
+
