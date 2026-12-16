@@ -1,4 +1,6 @@
 import os
+from datetime import date
+from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
@@ -48,8 +50,8 @@ class DesktopTest(unittest.TestCase):
 
     def test_excel(self):
         rows = self.data[0]
-        path = dt_report.export(rows, self.home)
-        other = dt_report.export(rows, self.home)
+        path = dt_report.export(rows, self.home / "DT.xlsx")
+        other = dt_report.export(rows, self.home / "DT lain.xlsx")
         self.assertNotEqual(path, other)
         wb = load_workbook(path)
         self.assertEqual(wb.sheetnames, ["Sheet1", "Detail"])
@@ -64,3 +66,35 @@ class DesktopTest(unittest.TestCase):
     def test_empty(self):
         with self.assertRaises(ValueError):
             dt_report.export([], self.home)
+
+    def test_save_as(self):
+        w = desktop.Window(self.home)
+        self.addCleanup(w.close)
+        w.set_path(self.csv)
+        w.populate(self.data)
+        folder = self.home / "Hasil laporan"
+        folder.mkdir()
+        path = folder / "Pilihan.xlsx"
+        with patch.object(desktop.QFileDialog, "getSaveFileName", return_value=("", "")) as dialog:
+            w.write()
+            self.assertEqual(Path(dialog.call_args.args[2]), self.home / date.today().strftime("DT %d-%m-%Y.xlsx"))
+            self.assertIsNone(w.last)
+            dialog.return_value = (str(folder / "Pilihan"), "")
+            with patch.object(w, "run_task", side_effect=lambda fn, cb, msg: cb(fn())):
+                w.write()
+            self.assertEqual(w.last, path)
+            self.assertTrue(path.is_file())
+            self.assertFalse(w.open_folder.isHidden())
+            dialog.side_effect = [(str(path), ""), ("", "")]
+            with patch.object(desktop.QMessageBox, "question", return_value=desktop.QMessageBox.StandardButton.No):
+                w.write()
+            self.assertEqual(Path(dialog.call_args.args[2]).parent, folder)
+            self.assertIsNone(w.worker)
+
+    def test_failed_export_preserves_old_file(self):
+        path = self.home / "lama.xlsx"
+        path.write_bytes(b"original")
+        with patch.object(Workbook, "save", side_effect=PermissionError):
+            with self.assertRaises(PermissionError):
+                dt_report.export(self.data[0], path)
+        self.assertEqual(path.read_bytes(), b"original")

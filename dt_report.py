@@ -1,6 +1,6 @@
 """Desktop workflow. Keep source files and employee records outside the bundle."""
 from collections import Counter
-from datetime import datetime
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 
 from openpyxl import Workbook
@@ -38,7 +38,7 @@ def missing_ids(records):
     return Counter(detail[-1] for dt, detail in records if dt[2] == config.UNMATCHED_MARKER)
 
 
-def export(records, folder):
+def export(records, path):
     if not records:
         raise ValueError("Pilih minimal satu tanggal.")
     wb = Workbook()
@@ -64,14 +64,13 @@ def export(records, folder):
         table = Table(displayName=("Table1", "DetailDT")[index], ref=f"A1:{end}{len(records)+1}")
         table.tableStyleInfo = TableStyleInfo(name="TableStyleMedium2", showRowStripes=False)
         sheet.add_table(table)
-    folder = Path(folder)
-    folder.mkdir(exist_ok=True, parents=True)
-    path = folder / datetime.now().strftime("DT_%d-%m-%Y_%H%M%S_%f.xlsx")
-    with path.open("xb") as stream:
-        try:
-            wb.save(stream)
-        except Exception:
-            stream.close()
-            path.unlink(missing_ok=True)
-            raise
+    path = Path(path)
+    # Write beside the target so a failed save leaves an existing report intact.
+    with NamedTemporaryFile(dir=path.parent, suffix=".xlsx", delete=False) as stream:
+        temp = Path(stream.name)
+    try:
+        wb.save(temp)
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
     return path

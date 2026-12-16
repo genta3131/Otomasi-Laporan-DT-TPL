@@ -1,5 +1,6 @@
 """DT Automation • Windows portable desktop."""
 import sys
+from datetime import date
 from collections import Counter
 from pathlib import Path
 
@@ -141,10 +142,15 @@ class Window(QWidget):
         content.addWidget(self.details)
         footer = QHBoxLayout()
         layout.addLayout(footer)
-        self.status = label("Hasil disimpan di folder outputs di sebelah aplikasi.")
+        self.status = label("Pilih lokasi penyimpanan saat mengekspor Excel.")
+        self.status.setWordWrap(True)
+        self.status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         footer.addWidget(self.status, 1)
+        self.open_folder = button("Buka folder", self.open_directory)
+        footer.addWidget(self.open_folder)
         self.open_file = button("Buka hasil", self.open_result)
         self.open_file.hide()
+        self.open_folder.hide()
         footer.addWidget(self.open_file)
         self.save = button("Ekspor Excel", self.write, True)
         footer.addWidget(self.save)
@@ -218,6 +224,7 @@ class Window(QWidget):
     def populate(self, result):
         self.records, self.notes = result
         self.open_file.hide()
+        self.open_folder.hide()
         self.days.blockSignals(True)
         self.days.clear()
         self.first.clear()
@@ -252,6 +259,7 @@ class Window(QWidget):
         self.selected = dt_report.select_rows(self.records, dates)
         self.missing = dt_report.missing_ids(self.selected)
         self.open_file.hide()
+        self.open_folder.hide()
         self.save.setEnabled(bool(self.selected))
         self.summary.setText(f"{len(self.selected):,} baris    ·    {len(dates)} tanggal")
         self.info.setText(f"Pratinjau maksimal 100 baris   •   {sum(self.missing.values())} baris tanpa driver")
@@ -277,13 +285,38 @@ class Window(QWidget):
 
     def write(self):
         rows = self.selected
-        folder = self.home / "outputs"
-        self.run_task(lambda: dt_report.export(rows, folder), self.saved, "Menulis laporan Excel…")
+        folder = self.last.parent if self.last else self.paths["csv"].parent
+        suggested = folder / date.today().strftime("DT %d-%m-%Y.xlsx")
+        while True:
+            name, _ = QFileDialog.getSaveFileName(
+                self, "Simpan Sebagai", str(suggested), "Excel (*.xlsx)",
+                options=QFileDialog.Option.DontConfirmOverwrite)
+            if not name:
+                return
+            path = Path(name)
+            if path.suffix.lower() != ".xlsx":
+                path = Path(name + ".xlsx")
+            if path.exists() and any(path.samefile(src) for src in self.paths.values() if src.exists()):
+                QMessageBox.warning(self, "File sumber", "Pilih nama lain agar file sumber tetap utuh.")
+                continue
+            if path.exists():
+                answer = QMessageBox.question(
+                    self, "Ganti laporan?", f"File {path.name} sudah ada. Timpa file ini?",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                    QMessageBox.StandardButton.No)
+                if answer != QMessageBox.StandardButton.Yes:
+                    continue
+            break
+        self.run_task(lambda: dt_report.export(rows, path), self.saved, "Menulis laporan Excel…")
 
     def saved(self, path):
         self.last = path
-        self.status.setText("Tersimpan di outputs / " + path.name)
+        self.status.setText("Tersimpan di " + str(path))
         self.open_file.show()
+        self.open_folder.show()
+
+    def open_directory(self):
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.last.parent)))
 
     def open_result(self):
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.last)))

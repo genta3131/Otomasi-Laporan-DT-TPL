@@ -7,7 +7,8 @@ Aplikasi desktop PySide6 mengubah CSV tracking menjadi Excel. Semua pemrosesan d
 1. Ekstrak paket Windows ke folder yang bisa ditulis. Buka DT-Automation-v3.exe.
 2. Letakkan Data_Employee.xlsx di sebelah EXE atau di subfolder data. Bisa juga dipilih manual. Gunakan Sheet1 dengan judul di baris pertama, NIK di kolom A dan nama di B.
 3. Seret CSV ke jendela dan klik **Baca data**. Pilih tanggal satu per satu atau terapkan rentang. Periksa NIK yang belum cocok melalui **Lihat catatan**.
-4. Klik **Ekspor Excel** lalu **Buka hasil**. Folder outputs menampung file baru setiap kali ekspor. Pratinjau menampilkan paling banyak 100 baris. Ekspor mencakup seluruh pilihan.
+4. Klik **Ekspor Excel**. Di **Simpan Sebagai**, pilih folder dan nama laporan. Nama awal mengikuti tanggal komputer, misalnya `DT 16-12-2026.xlsx`. Folder awal mengikuti lokasi CSV, kemudian memakai lokasi ekspor terakhir selama aplikasi terbuka.
+5. Klik **Simpan**, lalu **Buka hasil** atau **Buka folder**. Aplikasi meminta konfirmasi sebelum mengganti laporan lama. Pratinjau menampilkan paling banyak 100 baris. Ekspor mencakup seluruh pilihan.
 
 Format Sheet1 dan Detail dibuat dari kode. Data contoh, Sheet2 lama, slicer dan file karyawan tidak disertakan. NIK tanpa pasangan diberi tanda NIK TIDAK DITEMUKAN. Perbarui referensi dan klik Baca data lagi setelah mengganti file.
 
